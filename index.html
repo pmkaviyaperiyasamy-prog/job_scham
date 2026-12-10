@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Employment Verification and Applicant Protection System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --navy-sidebar: #062147;
+            --royal-blue: #155df0;
+            --soft-bg: #f3f7fc;
+            --card-border: #dce7f7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--soft-bg);
+            color: #0f2442;
+            margin: 0;
+            top: 0 !important;
+        }
+
+        /* 1. Login & OTP Screen */
+        #loginScreen {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #155df0 0%, #062147 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 460px;
+            width: 100%;
+            box-shadow: 0 18px 40px rgba(4, 24, 56, 0.28);
+        }
+
+        /* 2. Main Application Shell */
+        #appShell {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        .top-bar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--card-border);
+            padding: 10px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+
+        .logo-shield {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2b7fff, #0d47c4);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .body-wrap {
+            display: flex;
+            flex: 1;
+        }
+
+        /* Left Vertical Sidebar */
+        .left-sidebar {
+            width: 245px;
+            min-width: 245px;
+            background: linear-gradient(180deg, #07254e 0%, #041630 100%);
+            color: #e6efff;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .side-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.08em;
+            color: #8fb4e8;
+            font-weight: 700;
+            padding: 0 10px 8px;
+        }
+
+        .side-btn {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: #dbe8fa;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .side-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        .side-btn.active {
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(29, 78, 216, 0.45);
+        }
+
+        .stay-safe-box {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(147, 197, 253, 0.25);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        /* Content Canvas */
+        .content-canvas {
+            flex: 1;
+            padding: 18px 22px;
+        }
+
+        .ui-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            box-shadow: 0 3px 12px rgba(15, 36, 66, 0.04);
+        }
+
+        .hero-banner {
+            background: linear-gradient(90deg, #dcebff 0%, #eaf3ff 58%, #cfe2ff 100%);
+            border: 1px solid #c5dafc;
+            border-radius: 14px;
+            padding: 24px 28px;
+        }
+
+        .stat-card {
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid #e2ebf8;
+            background: #ffffff;
+        }
+
+        .stat-blue { background: linear-gradient(135deg, #ffffff 45%, #e8f1ff 100%); }
+        .stat-green { background: linear-gradient(135deg, #ffffff 45%, #e8f8ef 100%); }
+        .stat-red { background: linear-gradient(135deg, #ffffff 45%, #fdeceb 100%); }
+        .stat-purple { background: linear-gradient(135deg, #ffffff 45%, #f1ebff 100%); }
+
+        .feature-tile {
+            border: 1px solid #e6eef8;
+            border-radius: 12px;
+            padding: 14px;
+            background: #f9fbff;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            height: 100%;
+        }
+
+        .feature-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(21, 93, 240, 0.09);
+        }
+
+        .qa-btn {
+            border: none;
+            border-radius: 12px;
+            color: #ffffff;
+            padding: 14px 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.15s ease;
+        }
+
+        .qa-btn:hover { transform: translateY(-2px); color: #fff; }
+        .qa-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .qa-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .qa-purple { background: linear-gradient(135deg, #7e22ce, #6b21a8); }
+        .qa-orange { background: linear-gradient(135deg, #f97316, #ea580c); }
+
+        .result-card-box {
+            border-left: 4px solid #155df0;
+            background: #f4f8ff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .result-card-box.danger {
+            border-left-color: #dc3545;
+            background: #fff2f3;
+        }
+
+        .result-card-box.safe {
+            border-left-color: #16a34a;
+            background: #f1fbf5;
+        }
+
+        .goog-te-banner-frame.skiptranslate,
+        .goog-te-gadget-icon {
+            display: none !important;
+        }
+
+        .goog-te-gadget-simple {
+            background-color: #ffffff !important;
+            border: 1px solid #0d6efd !important;
+            border-radius: 6px !important;
+            padding: 3px 8px !important;
+            font-size: 0.8rem !important;
+        }
+
+        @media (max-width: 991px) {
+            .body-wrap { flex-direction: column; }
+            .left-sidebar { width: 100%; min-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== 1. LOGIN & OTP PAGE ==================== -->
+    <div id="loginScreen">
+        <div class="login-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="logo-shield"><i class="bi bi-shield-check"></i></div>
+                    <span class="fw-bold text-primary small">Applicant Protection</span>
+                </div>
+                <select class="form-select form-select-sm w-auto border-primary" onchange="translatePageTo(this.value)" id="loginLang">
+                    <option value="en">English</option>
+                    <option value="ta">Tamil</option>
+                    <option value="hi">Hindi</option>
+                    <option value="te">Telugu</option>
+                    <option value="kn">Kannada</option>
+                    <option value="ml">Malayalam</option>
+                    <option value="mr">Marathi</option>
+                    <option value="bn">Bengali</option>
+                    <option value="gu">Gujarati</option>
+                    <option value="pa">Punjabi</option>
+                    <option value="fr">French</option>
+                    <option value="es">Spanish</option>
+                    <option value="de">German</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ar">Arabic</option>
+                </select>
+            </div>
+
+            <h4 class="fw-bold mb-1">Applicant Login</h4>
+            <p class="text-muted small mb-4">Enter your email address, click Send Mail, and verify OTP</p>
+
+            <form id="otpLoginForm">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold small">Email Address</label>
+                    <div class="input-group">
+                        <input type="email" id="userMailInput" class="form-control border-primary" placeholder="kaviya@gmail.com" required>
+                        <button type="button" id="sendMailBtn" class="btn btn-primary fw-semibold" onclick="sendOtpMail()">
+                            Send Mail
+                        </button>
+                    </div>
+                </div>
+
+                <div id="otpSection" class="mb-3 d-none">
+                    <label class="form-label fw-semibold small">6-Digit OTP</label>
+                    <input type="text" id="otpCodeInput" class="form-control border-primary" maxlength="6" placeholder="Enter 6-digit OTP" required>
+                    <div id="otpSentStatus" class="form-text text-success fw-semibold mt-1"></div>
+                </div>
+
+                <button type="submit" id="verifyOtpBtn" class="btn btn-primary w-100 py-2 fw-semibold" disabled>
+                    Verify OTP
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 2. HOME DASHBOARD & MODULES ==================== -->
+    <div id="appShell">
+        <!-- Top Header -->
+        <header class="top-bar d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <div class="logo-shield"><i class="bi bi-shield-check"></i></div>
+                <div>
+                    <h6 class="fw-bold mb-0 text-dark">Intelligent Employment Verification and Applicant Protection System</h6>
+                    <small class="text-muted">Applicant Safety Workspace</small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <select class="form-select form-select-sm w-auto border-primary" onchange="translatePageTo(this.value)" id="topLang">
+                    <option value="en">English</option>
+                    <option value="ta">Tamil</option>
+                    <option value="hi">Hindi</option>
+                    <option value="te">Telugu</option>
+                    <option value="kn">Kannada</option>
+                    <option value="ml">Malayalam</option>
+                    <option value="mr">Marathi</option>
+                    <option value="bn">Bengali</option>
+                    <option value="gu">Gujarati</option>
+                    <option value="pa">Punjabi</option>
+                    <option value="fr">French</option>
+                    <option value="es">Spanish</option>
+                    <option value="de">German</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ar">Arabic</option>
+                </select>
+
+                <div id="google_translate_element"></div>
+
+                <div class="border rounded-pill px-3 py-1 bg-light d-flex align-items-center gap-2 small fw-semibold">
+                    <span class="badge rounded-pill bg-danger text-white">G</span>
+                    <span id="profileNameDisplay">Welcome, Kaviya</span>
+                </div>
+
+                <button class="btn btn-outline-secondary btn-sm" onclick="logoutApp()">
+                    <i class="bi bi-box-arrow-right me-1"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="body-wrap">
+            <!-- Left Vertical Sidebar -->
+            <aside class="left-sidebar">
+                <div>
+                    <div class="side-label">NAVIGATION</div>
+                    <nav id="sideNav">
+                        <button class="side-btn active" data-view="view-dashboard" onclick="openView('view-dashboard', this)">
+                            <i class="bi bi-house-door-fill"></i> Dashboard
+                        </button>
+                        <button class="side-btn" data-view="view-offer" onclick="openView('view-offer', this)">
+                            <i class="bi bi-file-earmark-text-fill"></i> Employment Offer Verification
+                        </button>
+                        <button class="side-btn" data-view="view-company" onclick="openView('view-company', this)">
+                            <i class="bi bi-building-fill-check"></i> Company & Recruiter Verification
+                        </button>
+                        <button class="side-btn" data-view="view-ml" onclick="openView('view-ml', this)">
+                            <i class="bi bi-gear-wide-connected"></i> ML Fake Job & Fraud Detection
+                        </button>
+                        <button class="side-btn" data-view="view-link" onclick="openView('view-link', this)">
+                            <i class="bi bi-link-45deg"></i> Fake Interview Link Detection
+                        </button>
+                        <button class="side-btn" data-view="view-report" onclick="openView('view-report', this)">
+                            <i class="bi bi-flag-fill"></i> Report Fraudulent Offer
+                        </button>
+                        <button class="side-btn" data-view="view-admin" onclick="openView('view-admin', this)">
+                            <i class="bi bi-person-badge-fill"></i> Admin Verification & Status Tracker
+                        </button>
+                    </nav>
+                </div>
+
+                <div class="stay-safe-box">
+                    <i class="bi bi-shield-check fs-2 text-info"></i>
+                    <div class="fw-bold mt-1">Stay Safe</div>
+                    <div class="fw-bold">Stay Secure</div>
+                    <div class="small mt-1" style="color:#9ec5fe;">Verify Before You Trust!</div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-canvas">
+
+                <!-- ==================== DASHBOARD HOME VIEW ==================== -->
+                <div id="view-dashboard" class="app-view">
+                    <div class="hero-banner d-flex flex-column flex-lg-row justify-content-between align-items-center gap-3 mb-4">
+                        <div>
+                            <h2 class="fw-bold mb-2" style="color:#0b2447;">Welcome to Applicant Protection System</h2>
+                            <p class="mb-3 fw-medium" style="color:#1e3a5f;">Your Career Safety Starts Here. Verify Before You Trust!</p>
+                            <button class="btn btn-primary px-4 fw-semibold" onclick="jumpToModule('view-offer')">
+                                Learn More &rarr;
+                            </button>
+                        </div>
+                        <div class="text-lg-end">
+                            <div class="badge bg-primary text-white px-3 py-2 mb-2">
+                                <i class="bi bi-robot me-1"></i> AI Guard Active
+                            </div>
+                            <div class="fw-bold fs-5" style="color:#0b2447;">Safe Job <span class="text-primary">Secure Future</span></div>
+                        </div>
+                    </div>
+
+                    <!-- 4 KPI Stat Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="stat-card stat-blue">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fs-3 fw-bold text-primary" id="kpiOffers">125</div>
+                                        <div class="small fw-semibold text-secondary">Verified Job Offers</div>
+                                    </div>
+                                    <i class="bi bi-briefcase-fill fs-2 text-primary opacity-75"></i>
+                                </div>
+                                <div class="small text-success fw-semibold mt-2">&uarr; 12%</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="stat-card stat-green">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fs-3 fw-bold text-success" id="kpiCompanies">48</div>
+                                        <div class="small fw-semibold text-secondary">Verified Companies</div>
+                                    </div>
+                                    <i class="bi bi-buildings-fill fs-2 text-success opacity-75"></i>
+                                </div>
+                                <div class="small text-success fw-semibold mt-2">&uarr; 8%</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="stat-card stat-red">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fs-3 fw-bold text-danger" id="kpiFakeJobs">23</div>
+                                        <div class="small fw-semibold text-secondary">Fake Jobs Detected</div>
+                                    </div>
+                                    <i class="bi bi-exclamation-octagon-fill fs-2 text-danger opacity-75"></i>
+                                </div>
+                                <div class="small text-danger fw-semibold mt-2">&uarr; 5%</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+                            <div class="stat-card stat-purple">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fs-3 fw-bold" style="color:#6b21a8;" id="kpiReports">15</div>
+                                        <div class="small fw-semibold text-secondary">Fraud Reports</div>
+                                    </div>
+                                    <i class="bi bi-file-earmark-medical-fill fs-2 opacity-75" style="color:#6b21a8;"></i>
+                                </div>
+                                <div class="small fw-semibold mt-2" style="color:#6b21a8;">&uarr; 10%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle Row: Our Key Features + Latest Safety Alerts -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-7">
+                            <div class="ui-card p-4 h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold mb-0"><i class="bi bi-patch-check-fill text-primary me-2"></i>Our Key Features</h6>
+                                    <a href="javascript:void(0)" class="small text-decoration-none fw-semibold" onclick="jumpToModule('view-offer')">View All &rarr;</a>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-sm-4">
+                                        <div class="feature-tile" onclick="jumpToModule('view-offer')">
+                                            <i class="bi bi-search text-primary fs-4"></i>
+                                            <div class="fw-bold small mt-2">Verify Job Offers</div>
+                                            <div class="text-muted" style="font-size:0.76rem;">Check if the job is genuine</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="feature-tile" onclick="jumpToModule('view-company')">
+                                            <i class="bi bi-building text-success fs-4"></i>
+                                            <div class="fw-bold small mt-2">Validate Companies</div>
+                                            <div class="text-muted" style="font-size:0.76rem;">Confirm trusted employers</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="feature-tile" onclick="jumpToModule('view-ml')">
+                                            <i class="bi bi-cpu text-primary fs-4"></i>
+                                            <div class="fw-bold small mt-2">AI Fraud Detection</div>
+                                            <div class="text-muted" style="font-size:0.76rem;">Detect fake job posts</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="feature-tile" onclick="jumpToModule('view-link')">
+                                            <i class="bi bi-link-45deg text-info fs-4"></i>
+                                            <div class="fw-bold small mt-2">Scan Interview Links</div>
+                                            <div class="text-muted" style="font-size:0.76rem;">Avoid phishing links</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="feature-tile" onclick="jumpToModule('view-report')">
+                                            <i class="bi bi-exclamation-triangle-fill text-warning fs-4"></i>
+                                            <div class="fw-bold small mt-2">Report Scams</div>
+                                            <div class="text-muted" style="font-size:0.76rem;">Help others stay safe</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="feature-tile" onclick="jumpToModule('view-admin')">
+                                            <i class="bi bi-shield-check text-success fs-4"></i>
+                                            <div class="fw-bold small mt-2">Track Status</div>
+                                            <div class="text-muted" style="font-size:0.76rem;">Monitor your complaints</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="ui-card p-4 h-100" style="background:#fff8f8; border-color:#f9d6d8;">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold text-danger mb-0"><i class="bi bi-megaphone-fill me-2"></i>Latest Safety Alerts</h6>
+                                    <a href="javascript:void(0)" class="small text-danger text-decoration-none fw-semibold" onclick="jumpToModule('view-report')">View All &rarr;</a>
+                                </div>
+                                <ul class="list-unstyled small mb-0">
+                                    <li class="d-flex justify-content-between py-2 border-bottom">
+                                        <span><span class="text-danger me-2">&bull;</span>Beware of fake job offers with high salary!</span>
+                                        <span class="text-muted text-nowrap ms-2">Dec 10, 2026</span>
+                                    </li>
+                                    <li class="d-flex justify-content-between py-2 border-bottom">
+                                        <span><span class="text-danger me-2">&bull;</span>Never pay money for interview process.</span>
+                                        <span class="text-muted text-nowrap ms-2">Dec 09, 2026</span>
+                                    </li>
+                                    <li class="d-flex justify-content-between py-2 border-bottom">
+                                        <span><span class="text-danger me-2">&bull;</span>Verify recruiter email addresses.</span>
+                                        <span class="text-muted text-nowrap ms-2">Dec 08, 2026</span>
+                                    </li>
+                                    <li class="d-flex justify-content-between pt-2">
+                                        <span><span class="text-danger me-2">&bull;</span>Avoid suspicious interview links.</span>
+                                        <span class="text-muted text-nowrap ms-2">Dec 07, 2026</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Career Safety Tips + Quick Actions -->
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="ui-card p-4 h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb-fill text-warning me-2"></i>Career Safety Tips</h6>
+                                    <ul class="list-unstyled small mb-0">
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Never share your personal information.</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Verify the company on official website.</li>
+                                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Be alert to too-good-to-be-true offers.</li>
+                                        <li><i class="bi bi-check-circle-fill text-success me-2"></i>Report suspicious activities.</li>
+                                    </ul>
+                                </div>
+                                <div class="text-end fw-bold fst-italic mt-3" style="color:#0b2447;">
+                                    Your Dream Job <span class="text-primary">Should Never Cost You Money!</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="ui-card p-4 h-100">
+                                <h6 class="fw-bold mb-3"><i class="bi bi-lightning-charge-fill text-primary me-2"></i>Quick Actions</h6>
+                                <div class="row g-2">
+                                    <div class="col-6 col-sm-3">
+                                        <button class="qa-btn qa-blue" onclick="jumpToModule('view-offer')">
+                                            <i class="bi bi-briefcase-fill fs-5"></i>
+                                            <span>Verify a Job Offer</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <button class="qa-btn qa-green" onclick="jumpToModule('view-company')">
+                                            <i class="bi bi-buildings-fill fs-5"></i>
+                                            <span>Check a Company</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <button class="qa-btn qa-purple" onclick="jumpToModule('view-link')">
+                                            <i class="bi bi-link-45deg fs-5"></i>
+                                            <span>Scan Interview Link</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-6 col-sm-3">
+                                        <button class="qa-btn qa-orange" onclick="jumpToModule('view-report')">
+                                            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                                            <span>Report a Scam</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== INDIVIDUAL MODULE PAGES + RESULTS ==================== -->
+                <div id="view-module-workspace" class="app-view d-none">
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+
+                            <!-- 1. Employment Offer Verification -->
+                            <div class="ui-card p-4 single-mod d-none" id="view-offer">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="fw-bold text-primary mb-0">Employment Offer Verification</h4>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="goDashboard()"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</button>
+                                </div>
+                                <form id="offerForm">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Company Name</label>
+                                        <input type="text" id="oComp" class="form-control border-primary" required>
+                                    </div>
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Job Role</label>
+                                            <input type="text" id="oRole" class="form-control border-primary" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold">Offered CTC (INR LPA)</label>
+                                            <input type="number" step="0.1" id="oCtc" class="form-control border-primary" required>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Offer Letter File (PDF / Image)</label>
+                                        <input type="file" id="oFile" class="form-control border-primary" accept=".pdf,.png,.jpg,.jpeg" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary px-4">Verify Offer Letter</button>
+                                </form>
+                            </div>
+
+                            <!-- 2. Company & Recruiter Verification -->
+                            <div class="ui-card p-4 single-mod d-none" id="view-company">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="fw-bold text-primary mb-0">Company & Recruiter Verification</h4>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="goDashboard()"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</button>
+                                </div>
+                                <form id="compForm">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Official Website Domain</label>
+                                        <input type="text" id="cDomain" class="form-control border-primary" placeholder="example.com" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Recruiter Email Address</label>
+                                        <input type="email" id="cMail" class="form-control border-primary" placeholder="hr@example.com" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">CIN / Registration Number</label>
+                                        <input type="text" id="cCin" class="form-control border-primary" placeholder="U72900TN2021PTC123456">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary px-4">Verify Company & Recruiter</button>
+                                </form>
+                            </div>
+
+                            <!-- 3. ML Fake Job & Fraud Detection -->
+                            <div class="ui-card p-4 single-mod d-none" id="view-ml">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="fw-bold text-primary mb-0">ML Fake Job & Fraud Detection</h4>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="goDashboard()"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</button>
+                                </div>
+                                <form id="mlForm">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Job Description / Recruiter Message</label>
+                                        <textarea id="mText" class="form-control border-primary" rows="5" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary px-4">Run ML Fraud Detection</button>
+                                </form>
+                            </div>
+
+                            <!-- 4. Fake Interview Link Detection -->
+                            <div class="ui-card p-4 single-mod d-none" id="view-link">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="fw-bold text-primary mb-0">Fake Interview Link Detection</h4>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="goDashboard()"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</button>
+                                </div>
+                                <form id="linkForm">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Interview / Assessment URL</label>
+                                        <input type="url" id="lUrl" class="form-control border-primary" placeholder="https://meet.google.com/abc-defg-hij" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary px-4">Scan Interview Link</button>
+                                </form>
+                            </div>
+
+                            <!-- 5. Report Fraudulent Offer -->
+                            <div class="ui-card p-4 single-mod d-none" id="view-report">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="fw-bold text-primary mb-0">Report Fraudulent Offer</h4>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="goDashboard()"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</button>
+                                </div>
+                                <form id="repForm">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Suspect Company / Recruiter</label>
+                                        <input type="text" id="rSuspect" class="form-control border-primary" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Fraud Category</label>
+                                        <select id="rCat" class="form-select border-primary">
+                                            <option value="Registration / Training Fee Demand">Registration / Training Fee Demand</option>
+                                            <option value="Fake Offer Letter">Fake Offer Letter</option>
+                                            <option value="Phishing Interview Link">Phishing Interview Link</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Incident Details</label>
+                                        <textarea id="rDesc" class="form-control border-primary" rows="3" required></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Evidence Attachment</label>
+                                        <input type="file" id="rFile" class="form-control border-primary">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary px-4">Submit Complaint</button>
+                                </form>
+                            </div>
+
+                            <!-- 6. Admin Verification & Status Tracker -->
+                            <div class="ui-card p-4 single-mod d-none" id="view-admin">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h4 class="fw-bold text-primary mb-0">Admin Verification & Status Tracker</h4>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="goDashboard()"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered align-middle small">
+                                        <thead class="table-primary">
+                                            <tr>
+                                                <th>Applicant</th>
+                                                <th>Item</th>
+                                                <th>Risk</th>
+                                                <th>Status</th>
+                                                <th>Update</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="trackerRows">
+                                            <tr>
+                                                <td class="u-name">Kaviya</td>
+                                                <td>Zoho Offer</td>
+                                                <td><span class="badge bg-success">14%</span></td>
+                                                <td><span class="badge bg-success st-badge">Verified</span></td>
+                                                <td>
+                                                    <select class="form-select form-select-sm" onchange="changeStatus(this)">
+                                                        <option value="Verified" selected>Verified</option>
+                                                        <option value="Suspicious">Suspicious</option>
+                                                        <option value="Rejected">Rejected</option>
+                                                        <option value="Pending Review">Pending Review</option>
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right/Bottom: Verification Results -->
+                        <div class="col-lg-5">
+                            <div class="ui-card p-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="fw-bold text-primary mb-0"><i class="bi bi-shield-check me-2"></i>Verification Results</h6>
+                                    <button class="btn btn-sm btn-link p-0 text-decoration-none" onclick="document.getElementById('resList').innerHTML=''">Clear</button>
+                                </div>
+                                <div id="resList">
+                                    <div class="result-card-box">
+                                        <div class="fw-bold small text-primary">Verification Output Area</div>
+                                        <div class="small text-muted">Submit any module form to view verification output here.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function translatePageTo(langCode) {
+            document.getElementById("loginLang").value = langCode;
+            document.getElementById("topLang").value = langCode;
+
+            document.cookie = `googtrans=/en/${langCode}; path=/`;
+            document.cookie = `googtrans=/en/${langCode}; domain=${window.location.hostname}; path=/`;
+
+            const gtCombo = document.querySelector(".goog-te-combo");
+            if (gtCombo) {
+                gtCombo.value = langCode;
+                gtCombo.dispatchEvent(new Event("change"));
+            } else {
+                location.reload();
+            }
+        }
+
+        let otpValue = "";
+        let activeEmail = "";
+
+        function sendOtpMail() {
+            const mail = document.getElementById("userMailInput").value.trim();
+            if (!mail || !mail.includes("@") || !mail.includes(".")) {
+                alert("Please enter a valid email address first.");
+                return;
+            }
+            otpValue = Math.floor(100000 + Math.random() * 900000).toString();
+            document.getElementById("otpSection").classList.remove("d-none");
+            document.getElementById("otpSentStatus").textContent = `OTP sent to ${mail} (Demo OTP: ${otpValue})`;
+            document.getElementById("verifyOtpBtn").disabled = false;
+            document.getElementById("otpCodeInput").focus();
+        }
+
+        document.getElementById("otpLoginForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const mail = document.getElementById("userMailInput").value.trim();
+            const code = document.getElementById("otpCodeInput").value.trim();
+
+            if (!otpValue) {
+                alert("Please click Send Mail first to receive your OTP.");
+                return;
+            }
+
+            if (code === otpValue) {
+                activeEmail = mail;
+                const namePart = activeEmail.split("@")[0];
+                document.getElementById("profileNameDisplay").textContent = "Welcome, " + namePart.charAt(0).toUpperCase() + namePart.slice(1);
+                document.querySelectorAll(".u-name").forEach(el => el.textContent = activeEmail);
+                document.getElementById("loginScreen").style.display = "none";
+                document.getElementById("appShell").style.display = "flex";
+            } else {
+                alert("Incorrect OTP. Please enter the 6-digit OTP sent to your mail.");
+            }
+        });
+
+        function logoutApp() {
+            otpValue = "";
+            document.getElementById("otpLoginForm").reset();
+            document.getElementById("otpSection").classList.add("d-none");
+            document.getElementById("otpSentStatus").textContent = "";
+            document.getElementById("verifyOtpBtn").disabled = true;
+            document.getElementById("appShell").style.display = "none";
+            document.getElementById("loginScreen").style.display = "flex";
+        }
+
+        function openView(viewId, btnEl) {
+            document.querySelectorAll("#sideNav .side-btn").forEach(b => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+
+            if (viewId === "view-dashboard") {
+                document.getElementById("view-dashboard").classList.remove("d-none");
+                document.getElementById("view-module-workspace").classList.add("d-none");
+            } else {
+                document.getElementById("view-dashboard").classList.add("d-none");
+                document.getElementById("view-module-workspace").classList.remove("d-none");
+                document.querySelectorAll(".single-mod").forEach(m => m.classList.add("d-none"));
+                document.getElementById(viewId).classList.remove("d-none");
+            }
+        }
+
+        function jumpToModule(modId) {
+            const btn = document.querySelector(`#sideNav .side-btn[data-view="${modId}"]`);
+            openView(modId, btn);
+        }
+
+        function goDashboard() {
+            const dashBtn = document.querySelector('#sideNav .side-btn[data-view="view-dashboard"]');
+            openView("view-dashboard", dashBtn);
+        }
+
+        function incrementKpi(id) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = parseInt(el.textContent, 10) + 1;
+        }
+
+        function pushResult(title, msg, cls = "") {
+            const list = document.getElementById("resList");
+            const div = document.createElement("div");
+            div.className = `result-card-box ${cls}`;
+            div.innerHTML = `<div class="fw-bold small">${title}</div><div class="small mt-1">${msg}</div>`;
+            list.prepend(div);
+        }
+
+        function addTrackerEntry(item, risk, status) {
+            const tbody = document.getElementById("trackerRows");
+            const stCls = status === "Verified" ? "bg-success" : (status === "Suspicious" || status === "Rejected" ? "bg-danger" : "bg-primary");
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td>${activeEmail || "Applicant"}</td>
+                <td>${item}</td>
+                <td><span class="badge bg-primary">${risk}%</span></td>
+                <td><span class="badge ${stCls} st-badge">${status}</span></td>
+                <td>
+                    <select class="form-select form-select-sm" onchange="changeStatus(this)">
+                        <option value="Verified" ${status === "Verified" ? "selected" : ""}>Verified</option>
+                        <option value="Suspicious" ${status === "Suspicious" ? "selected" : ""}>Suspicious</option>
+                        <option value="Rejected" ${status === "Rejected" ? "selected" : ""}>Rejected</option>
+                        <option value="Pending Review" ${status === "Pending Review" ? "selected" : ""}>Pending Review</option>
+                    </select>
+                </td>
+            `;
+            tbody.prepend(tr);
+        }
+
+        function changeStatus(sel) {
+            const val = sel.value;
+            const badge = sel.closest("tr").querySelector(".st-badge");
+            badge.textContent = val;
+            badge.className = "badge st-badge " + (
+                val === "Verified" ? "bg-success" :
+                (val === "Suspicious" || val === "Rejected") ? "bg-danger" : "bg-primary"
+            );
+        }
+
+        document.getElementById("offerForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const comp = document.getElementById("oComp").value.trim();
+            const role = document.getElementById("oRole").value.trim();
+            const ctc = parseFloat(document.getElementById("oCtc").value);
+            const risk = ctc > 20 ? 78 : 22;
+            const status = risk > 50 ? "Suspicious" : "Pending Review";
+            pushResult(`Offer: ${comp} (${role})`, `Risk ${risk}% | Status: ${status}`, risk > 50 ? "danger" : "safe");
+            addTrackerEntry(`${comp} - ${role}`, risk, status);
+            incrementKpi("kpiOffers");
+        });
+
+        document.getElementById("compForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const dom = document.getElementById("cDomain").value.trim().toLowerCase();
+            const mail = document.getElementById("cMail").value.trim().toLowerCase();
+            const host = mail.split("@")[1] || "";
+            const free = ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com"].includes(host);
+            pushResult(`Company: ${dom}`, free ? `Free email provider (${host}) detected.` : `Corporate email (${mail}) checked.`, free ? "danger" : "safe");
+            if (!free) incrementKpi("kpiCompanies");
+        });
+
+        document.getElementById("mlForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const txt = document.getElementById("mText").value.toLowerCase();
+            const words = ["fee", "deposit", "pay", "whatsapp", "urgent", "bank"].filter(w => txt.includes(w));
+            const risk = Math.min(95, 14 + words.length * 22);
+            pushResult(`ML Fraud Scan (${risk}%)`, `Flags: ${words.length ? words.join(", ") : "None"}`, risk >= 50 ? "danger" : "safe");
+            if (risk >= 50) incrementKpi("kpiFakeJobs");
+        });
+
+        document.getElementById("linkForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            try {
+                const u = new URL(document.getElementById("lUrl").value.trim());
+                const safeHosts = ["meet.google.com", "zoom.us", "teams.microsoft.com", "webex.com"];
+                const ok = u.protocol === "https:" && safeHosts.some(h => u.hostname === h || u.hostname.endsWith("." + h));
+                pushResult(`Link: ${u.hostname}`, ok ? "Trusted interview platform." : "Unverified domain.", ok ? "safe" : "danger");
+            } catch {
+                pushResult("Invalid URL", "Enter a valid URL.", "danger");
+            }
+        });
+
+        document.getElementById("repForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const sup = document.getElementById("rSuspect").value.trim();
+            const cat = document.getElementById("rCat").value;
+            pushResult(`Reported: ${sup}`, `${cat} logged in Admin Tracker.`, "danger");
+            addTrackerEntry(`${sup} (${cat})`, 87, "Suspicious");
+            incrementKpi("kpiReports");
+            this.reset();
+        });
+    </script>
+
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
